@@ -10,7 +10,7 @@ class Houding(Enum):
 class PinguinModel:
     RAND = 4
     ZIJSNELHEID = 5
-    TRAAG = 8
+    TRAAG = 11
     SNEL = 16
     MAX_ENERGIE = 100
     MIN_ENERGIE = 20
@@ -164,7 +164,7 @@ class SpelModel:
             return level
 
     def geef_versnelling(self) -> float:
-        return 1 + 0.1 * (self.geef_level() - 1)
+        return 1 + 0.2 * (self.geef_level() - 1)
 
     def is_afgelopen(self) -> bool:
         return self.levens == 0
