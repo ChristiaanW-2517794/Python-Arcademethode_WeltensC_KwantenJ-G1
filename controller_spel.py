@@ -24,7 +24,6 @@ class GameController(arcade.Window):
             self.my_model.ga_rechts()
         elif symbol == arcade.key.SPACE:
             self.my_model.wissel_houding()
-        # Aanzetten zodra het model een methode opnieuw() heeft:
-        # elif symbol == arcade.key.R:
-        #     self.my_model.opnieuw()
         self.my_view.refresh()
+
+
