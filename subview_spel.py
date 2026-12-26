@@ -4,8 +4,44 @@ from PIL import Image, ImageDraw
 from model_spel import Houding, PinguinModel, VoorwerpModel
 
 
-# Elke tekening is 100 op 70 pixels: precies 1 vakje van de ijswand.
+# We kijken van achter de pinguïn de helling af.
+# Rij 0 is dus vlakbij (onderaan) en rij 9 is ver weg (bovenaan, klein).
 # In Pillow ligt (0, 0) linksboven en wordt y groter naar beneden.
+# Wat je eerst tekent, ligt achteraan.
+
+
+class AchtergrondSubview(arcade.Sprite):
+    def __init__(self):
+        super().__init__()
+        self.refresh()
+
+    def refresh(self):
+        image = Image.new("RGBA", (500, 700), "lightskyblue")
+        draw = ImageDraw.Draw(image)
+
+        # Bergen met sneeuw op de top
+        draw.polygon([(-25, 232), (60, 152), (145, 232)], fill="lightsteelblue")
+        draw.polygon([(40, 171), (60, 152), (80, 171)], fill="white")
+        draw.polygon([(300, 232), (400, 162), (500, 232)], fill="lightsteelblue")
+        draw.polygon([(376, 179), (400, 162), (424, 179)], fill="white")
+        draw.polygon([(100, 232), (210, 122), (320, 232)], fill="lightsteelblue")
+        draw.polygon([(184, 148), (210, 122), (236, 148)], fill="white")
+
+        # Sneeuw naast de helling
+        draw.rectangle((0, 232, 500, 700), fill="white")
+
+        # De 5 banen: in de verte 14 pixels breed, onderaan 118 pixels breed
+        for baan in range(5):
+            if baan % 2 == 0:
+                kleur = "aliceblue"
+            else:
+                kleur = "powderblue"
+            boven = 215 + baan * 14
+            onder = -45 + baan * 118
+            draw.polygon([(boven, 232), (boven + 14, 232),
+                          (onder + 118, 700), (onder, 700)], fill=kleur)
+
+        self.texture = arcade.Texture(image)
 
 
 class PinguinSubview(arcade.Sprite):
@@ -17,7 +53,8 @@ class PinguinSubview(arcade.Sprite):
         self.refresh()
 
     def refresh(self):
-        image = Image.new("RGBA", (100, 70), (0, 0, 0, 0))
+        # De pinguïn blijft in rij 0, dus hij is altijd even groot.
+        image = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
 
         if self.model.houding == Houding.KONT:
@@ -28,44 +65,44 @@ class PinguinSubview(arcade.Sprite):
         self.texture = arcade.Texture(image)
 
     def teken_kont(self, draw: ImageDraw.ImageDraw):
-        # De pinguïn zit rechtop en kijkt naar ons.
-        # Vleugels
-        draw.polygon([(32, 32), (14, 48), (32, 50)], fill="midnightblue")
-        draw.polygon([(68, 32), (86, 48), (68, 50)], fill="midnightblue")
-        # Lijf en buik
-        draw.ellipse((28, 20, 72, 66), fill="midnightblue")
-        draw.ellipse((35, 30, 65, 65), fill="white")
+        # Hij zit op zijn kont: we zien zijn rug en achterhoofd.
         # Poten
-        draw.ellipse((26, 58, 46, 69), fill="orange")
-        draw.ellipse((54, 58, 74, 69), fill="orange")
-        # Hoofd met wit gezicht
-        draw.circle((50, 18), 17, fill="midnightblue")
-        draw.ellipse((39, 10, 61, 32), fill="white")
-        # Ogen en snavel
-        draw.circle((45, 17), 2, fill="black")
-        draw.circle((55, 17), 2, fill="black")
-        draw.polygon([(45, 21), (55, 21), (50, 28)], fill="orange")
+        draw.ellipse((14, 82, 40, 98), fill="orange")
+        draw.ellipse((60, 82, 86, 98), fill="orange")
+        # Vleugels
+        draw.polygon([(28, 46), (4, 70), (28, 72)], fill="midnightblue")
+        draw.polygon([(72, 46), (96, 70), (72, 72)], fill="midnightblue")
+        # Lijf met glans en staart
+        draw.ellipse((22, 34, 78, 96), fill="midnightblue")
+        draw.ellipse((30, 42, 58, 84), fill="darkslateblue")
+        draw.polygon([(42, 86), (58, 86), (50, 99)], fill="black")
+        # Hoofd met glans
+        draw.ellipse((30, 4, 70, 44), fill="midnightblue")
+        draw.ellipse((36, 8, 54, 26), fill="darkslateblue")
 
     def teken_rug(self, draw: ImageDraw.ImageDraw):
-        # De pinguïn ligt op zijn rug: buik en poten naar boven.
+        # Hij ligt op zijn rug: poten vooruit, hoofd naar ons toe.
         # Poten
-        draw.ellipse((76, 16, 86, 38), fill="orange")
-        draw.ellipse((86, 20, 96, 42), fill="orange")
+        draw.ellipse((28, 2, 46, 24), fill="orange")
+        draw.ellipse((54, 2, 72, 24), fill="orange")
+        # Vleugels
+        draw.polygon([(28, 34), (2, 52), (28, 56)], fill="midnightblue")
+        draw.polygon([(72, 34), (98, 52), (72, 56)], fill="midnightblue")
         # Lijf en buik
-        draw.ellipse((24, 26, 94, 66), fill="midnightblue")
-        draw.ellipse((34, 26, 88, 50), fill="white")
-        # Vleugel
-        draw.polygon([(46, 44), (72, 48), (56, 60)], fill="royalblue")
+        draw.ellipse((22, 14, 78, 80), fill="midnightblue")
+        draw.ellipse((30, 16, 70, 70), fill="white")
         # Hoofd met wit gezicht
-        draw.circle((21, 42), 17, fill="midnightblue")
-        draw.ellipse((10, 27, 32, 47), fill="white")
-        # Oog en snavel
-        draw.circle((23, 36), 2, fill="black")
-        draw.polygon([(12, 30), (20, 28), (13, 18)], fill="orange")
+        draw.ellipse((29, 56, 71, 98), fill="midnightblue")
+        draw.ellipse((36, 58, 64, 82), fill="white")
+        # Ogen en snavel
+        draw.circle((43, 72), 2, fill="black")
+        draw.circle((57, 72), 2, fill="black")
+        draw.polygon([(44, 66), (56, 66), (50, 54)], fill="orange")
 
 
 class VisjeSubview(arcade.Sprite):
     model: VoorwerpModel
+    factor: float
 
     def __init__(self, model: VoorwerpModel):
         super().__init__()
@@ -73,25 +110,33 @@ class VisjeSubview(arcade.Sprite):
         self.refresh()
 
     def refresh(self):
-        image = Image.new("RGBA", (100, 70), (0, 0, 0, 0))
+        # f is 1 in rij 0 en wordt kleiner als het visje verder weg is.
+        f = 1 / (1 + 0.28 * self.model.rij)
+        self.factor = f
+
+        image = Image.new("RGBA", (int(100 * f), int(100 * f)), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
 
         # Staart en rugvin
-        draw.polygon([(64, 35), (86, 18), (86, 52)], fill="orangered")
-        draw.polygon([(36, 22), (58, 22), (54, 10)], fill="orangered")
+        draw.polygon([(64 * f, 65 * f), (88 * f, 46 * f), (88 * f, 84 * f)],
+                     fill="orangered")
+        draw.polygon([(36 * f, 50 * f), (58 * f, 50 * f), (54 * f, 36 * f)],
+                     fill="orangered")
         # Lijf
-        draw.ellipse((16, 18, 72, 52), fill="orange")
+        draw.ellipse((14 * f, 46 * f, 72 * f, 84 * f), fill="orange")
         # Zijvin
-        draw.polygon([(44, 36), (58, 30), (58, 44)], fill="orangered")
+        draw.polygon([(44 * f, 66 * f), (58 * f, 60 * f), (58 * f, 74 * f)],
+                     fill="orangered")
         # Oog
-        draw.circle((29, 31), 5, fill="white")
-        draw.circle((28, 31), 2, fill="black")
+        draw.circle((29 * f, 61 * f), 6 * f, fill="white")
+        draw.circle((28 * f, 61 * f), 3 * f, fill="black")
 
         self.texture = arcade.Texture(image)
 
 
 class IjsblokSubview(arcade.Sprite):
     model: VoorwerpModel
+    factor: float
 
     def __init__(self, model: VoorwerpModel):
         super().__init__()
@@ -99,17 +144,24 @@ class IjsblokSubview(arcade.Sprite):
         self.refresh()
 
     def refresh(self):
-        image = Image.new("RGBA", (100, 70), (0, 0, 0, 0))
+        # f is 1 in rij 0 en wordt kleiner als het ijsblok verder weg is.
+        f = 1 / (1 + 0.28 * self.model.rij)
+        self.factor = f
+
+        image = Image.new("RGBA", (int(100 * f), int(100 * f)), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
 
         # Hele ijsberg
-        draw.polygon([(6, 66), (20, 34), (32, 28), (48, 4), (64, 22),
-                      (78, 32), (94, 66)], fill="deepskyblue")
+        draw.polygon([(4 * f, 98 * f), (18 * f, 56 * f), (32 * f, 46 * f),
+                      (48 * f, 12 * f), (64 * f, 38 * f), (80 * f, 54 * f),
+                      (96 * f, 98 * f)], fill="deepskyblue")
         # Schaduwkant rechts
-        draw.polygon([(48, 4), (64, 22), (78, 32), (94, 66), (58, 66),
-                      (62, 40)], fill="steelblue")
+        draw.polygon([(48 * f, 12 * f), (64 * f, 38 * f), (80 * f, 54 * f),
+                      (96 * f, 98 * f), (58 * f, 98 * f), (62 * f, 62 * f)],
+                     fill="steelblue")
         # Sneeuw op de top
-        draw.polygon([(48, 4), (64, 22), (56, 30), (48, 22), (40, 30),
-                      (34, 25)], fill="white")
+        draw.polygon([(48 * f, 12 * f), (64 * f, 38 * f), (56 * f, 48 * f),
+                      (48 * f, 38 * f), (40 * f, 48 * f), (35 * f, 40 * f)],
+                     fill="white")
 
         self.texture = arcade.Texture(image)
