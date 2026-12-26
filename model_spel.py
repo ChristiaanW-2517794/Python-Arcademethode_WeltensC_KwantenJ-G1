@@ -31,3 +31,31 @@ class PinguinModel:
 class Soort(Enum):
     VISJE = 1
     IJSBLOK = 2
+
+class VoorwerpModel:
+    soort : Soort
+    baan: int
+    rij: int
+
+    def __init__(self, soort: Soort, baan: int):
+        self.soort = soort
+        self.baan = baan
+        self.rij = 9
+
+    def schuif_op(self):
+        self.rij -= 1
+
+class SpelModel:
+    pinguin: PinguinModel
+    voorwerpen: list[VoorwerpModel]
+    score: int
+    levens: int
+
+    def __init__(self):
+        self.pinguin = PinguinModel()
+        self.voorwerpen = []
+        self.score = 0
+        self.levens = 3
+
+    def schuif_voorwerpen_op(self):
+        for voorwerp in self.voorwerpen:
