@@ -62,8 +62,38 @@ class SpelModel:
         self.levens = 3
         self.teller = 0
 
-    # hier blijven schuif_voorwerpen_op, verwerk_botsingen,
-    # vang_visje, ruim_op en maak_voorwerp gewoon staan
+    def schuif_voorwerpen_op(self):
+        for voorwerp in self.voorwerpen:
+            voorwerp.schuif_op()
+
+    def verwerk_botsingen(self):
+        for voorwerp in self.voorwerpen:
+            if voorwerp.rij == 0 and voorwerp.baan == self.pinguin.baan:
+                if voorwerp.soort == Soort.VISJE:
+                    self.vang_visje()
+                else:
+                    self.levens -= 1
+
+    def vang_visje(self):
+        if self.pinguin.houding == Houding.RUG:
+            self.score += 2
+        else:
+            self.score += 1
+
+    def ruim_op(self):
+        over = []
+        for voorwerp in self.voorwerpen:
+            if voorwerp.rij > 0:
+                over.append(voorwerp)
+        self.voorwerpen = over
+
+    def maak_voorwerp(self):
+        baan = random.randint(0, 4)
+        if random.randint(1, 2) == 1:
+            soort = Soort.VISJE
+        else:
+            soort = Soort.IJSBLOK
+        self.voorwerpen.append(VoorwerpModel(soort, baan))
 
     def volgende_stap(self):
         if self.is_afgelopen():
