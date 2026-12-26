@@ -1,5 +1,5 @@
 from enum import Enum                          # NIEUW
-
+import random
 
 class Houding(Enum):
     KONT = 1
@@ -50,12 +50,33 @@ class SpelModel:
     voorwerpen: list[VoorwerpModel]
     score: int
     levens: int
+    teller: int
 
     def __init__(self):
+        self.reset()
+
+    def reset(self):
         self.pinguin = PinguinModel()
         self.voorwerpen = []
         self.score = 0
         self.levens = 3
+        self.teller = 0
 
-    def schuif_voorwerpen_op(self):
-        for voorwerp in self.voorwerpen:
+    # hier blijven schuif_voorwerpen_op, verwerk_botsingen,
+    # vang_visje, ruim_op en maak_voorwerp gewoon staan
+
+    def volgende_stap(self):
+        if self.is_afgelopen():
+            return
+        self.teller += 1
+        if self.pinguin.houding == Houding.RUG or self.teller % 2 == 0:
+            self.glijd_verder()
+
+    def glijd_verder(self):
+        self.schuif_voorwerpen_op()
+        self.verwerk_botsingen()
+        self.ruim_op()
+        self.maak_voorwerp()
+
+    def is_afgelopen(self) -> bool:
+        return self.levens == 0
