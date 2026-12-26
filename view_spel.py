@@ -1,3 +1,5 @@
+import random
+
 import arcade
 
 from model_spel import SpelModel, Soort, VoorwerpModel
@@ -32,9 +34,19 @@ class PinguinView:
         for voorwerp in self.model.voorwerpen:
             if voorwerp.afstand <= 0:
                 self.plaats_voorwerp(voorwerp)
+        if self.model.moet_schudden():
+            self.schud()
         self.plaats_info()
         if self.model.is_afgelopen():
             self.plaats_einde()
+
+    def schud(self):
+        opzij = random.randint(-8, 8)
+        omhoog = random.randint(-8, 8)
+        for sprite in self.sprites:
+            if sprite != self.achtergrond:
+                sprite.center_x += opzij
+                sprite.center_y += omhoog
 
     def plaats_helling(self):
         subview = HellingSubview(self.model.pinguin)

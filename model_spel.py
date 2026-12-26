@@ -87,12 +87,14 @@ class SpelModel:
     TUSSENRUIMTE = 3
     VOORBIJ = -2.3
     MAX_LEVEL = 6
+    SCHUDDUUR = 0.5  # NIEUW
 
     pinguin: PinguinModel
     voorwerpen: list[VoorwerpModel]
     score: int
     levens: int
     tot_volgende: float
+    schudtijd: float  # NIEUW
 
     def __init__(self):
         self.reset()
@@ -103,10 +105,13 @@ class SpelModel:
         self.score = 0
         self.levens = 3
         self.tot_volgende = 0
+        self.schudtijd = 0  # NIEUW
 
     def volgende_stap(self, tijd: float):
         if self.is_afgelopen():
             return
+        if self.schudtijd > 0:  # NIEUW
+            self.schudtijd -= tijd  # NIEUW
         stap = self.pinguin.geef_snelheid() * self.geef_versnelling() * tijd
         self.pinguin.beweeg(tijd)
         self.pinguin.werk_energie_bij(tijd)
@@ -132,6 +137,7 @@ class SpelModel:
             self.vang_visje()
         else:
             self.levens -= 1
+            self.schudtijd = self.SCHUDDUUR  # NIEUW
 
     def vang_visje(self):
         if self.pinguin.houding == Houding.RUG:
@@ -165,6 +171,9 @@ class SpelModel:
 
     def geef_versnelling(self) -> float:
         return 1 + 0.2 * (self.geef_level() - 1)
+
+    def moet_schudden(self) -> bool:  # NIEUW
+        return self.schudtijd > 0 and not self.is_afgelopen()  # NIEUW
 
     def is_afgelopen(self) -> bool:
         return self.levens == 0
