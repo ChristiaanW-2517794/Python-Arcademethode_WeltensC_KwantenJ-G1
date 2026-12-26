@@ -1,18 +1,19 @@
-from enum import Enum                          # NIEUW
+from enum import Enum
 import random
+
 
 class Houding(Enum):
     KONT = 1
-    RUG = 2                                    # NIEUW
+    RUG = 2
 
 
 class PinguinModel:
     baan: int
-    houding: Houding                           # NIEUW
+    houding: Houding
 
     def __init__(self):
         self.baan = 2
-        self.houding = Houding.KONT            # NIEUW
+        self.houding = Houding.KONT
 
     def ga_links(self):
         if self.baan > 0:
@@ -22,18 +23,20 @@ class PinguinModel:
         if self.baan < 4:
             self.baan += 1
 
-    def wissel_houding(self):                  # NIEUW
-        if self.houding == Houding.KONT:       # NIEUW
-            self.houding = Houding.RUG         # NIEUW
-        else:                                  # NIEUW
+    def wissel_houding(self):
+        if self.houding == Houding.KONT:
+            self.houding = Houding.RUG
+        else:
             self.houding = Houding.KONT
+
 
 class Soort(Enum):
     VISJE = 1
     IJSBLOK = 2
 
+
 class VoorwerpModel:
-    soort : Soort
+    soort: Soort
     baan: int
     rij: int
 
@@ -44,6 +47,7 @@ class VoorwerpModel:
 
     def schuif_op(self):
         self.rij -= 1
+
 
 class SpelModel:
     pinguin: PinguinModel
