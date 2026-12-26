@@ -212,12 +212,25 @@ class InfoSubview(arcade.Sprite):
             else:
                 kleur = "lightsteelblue"
             self.teken_hart(draw, 390 + i * 34, kleur)
+        self.teken_energie(draw)
         self.texture = arcade.Texture(image)
 
     def teken_hart(self, draw: ImageDraw.ImageDraw, x: int, kleur: str):
         draw.circle((x + 7, 13), 7, fill=kleur)
         draw.circle((x + 19, 13), 7, fill=kleur)
         draw.polygon([(x + 1, 17), (x + 25, 17), (x + 13, 32)], fill=kleur)
+
+    def teken_energie(self, draw: ImageDraw.ImageDraw):
+
+        energie = self.model.pinguin.energie
+        if energie > self.model.pinguin.MIN_ENERGIE:
+            kleur = "orange"
+        else:
+            kleur = "red"
+        draw.rectangle((200, 10, 300, 30), fill="white")
+        draw.rectangle((200, 10, 200 + energie, 30), fill=kleur)
+        draw.rectangle((200, 10, 300, 30), outline="midnightblue", width=2)
+        draw.text((250, 20), "Energie", fill="midnightblue", font_size=14, anchor="mm")
 
 
 class EindeSubview(arcade.Sprite):
