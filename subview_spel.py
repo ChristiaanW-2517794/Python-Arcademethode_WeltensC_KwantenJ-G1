@@ -1,11 +1,11 @@
 import arcade
 from PIL import Image, ImageDraw
 
-from model_spel import Houding, PinguinModel, VoorwerpModel
+from model_spel import Houding, PinguinModel, SpelModel, VoorwerpModel
 
 
 # We kijken van achter de pinguïn de helling af.
-# Rij 0 is dus vlakbij (onderaan) en rij 9 is ver weg (bovenaan, klein).
+# Afstand 0 is dus vlakbij (onderaan) en afstand 30 is ver weg (bovenaan, klein).
 # In Pillow ligt (0, 0) linksboven en wordt y groter naar beneden.
 # Wat je eerst tekent, ligt achteraan.
 
@@ -36,16 +36,33 @@ class AchtergrondSubview(arcade.Sprite):
         # Sneeuw naast de helling
         draw.rectangle((0, 232, 500, 700), fill="white")
 
-        # De 5 banen: in de verte 14 pixels breed, onderaan 118 pixels breed
-        for baan in range(5):
-            if baan % 2 == 0:
+        self.texture = arcade.Texture(image)
+
+
+class HellingSubview(arcade.Sprite):
+    model: PinguinModel
+
+    def __init__(self, model: PinguinModel):
+        super().__init__()
+        self.model = model
+        self.refresh()
+
+    def refresh(self):
+        image = Image.new("RGBA", (500, 468), (255, 255, 255, 0))
+        draw = ImageDraw.Draw(image)
+
+        # 8 stroken: in de verte 14 pixels breed, onderaan 118 pixels breed.
+        # Ze schuiven mee met de pinguïn, zodat hij in het midden blijft.
+        for strook in range(8):
+            if strook % 2 == 0:
                 kleur = "aliceblue"
             else:
-                kleur = "powderblue"
-            boven = 215 + baan * 14
-            onder = -45 + baan * 118
-            draw.polygon([(boven, 232), (boven + 14, 232),
-                          (onder + 118, 700), (onder, 700)], fill=kleur)
+                kleur = "lavender"
+            links = strook - 4 - self.model.x
+            boven = 250 + links * 14
+            onder = 250 + links * 118
+            draw.polygon([(boven, 0), (boven + 14, 0),
+                          (onder + 118, 468), (onder, 468)], fill=kleur)
 
         self.texture = arcade.Texture(image)
 
@@ -59,7 +76,7 @@ class PinguinSubview(arcade.Sprite):
         self.refresh()
 
     def refresh(self):
-        # De pinguïn blijft in rij 0, dus hij is altijd even groot.
+        # De pinguïn is altijd even ver van ons, dus hij is altijd even groot.
         image = Image.new("RGBA", (100, 100), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
 
@@ -107,6 +124,8 @@ class PinguinSubview(arcade.Sprite):
 
 
 class VisjeSubview(arcade.Sprite):
+    GROOTTE = 0.9
+
     model: VoorwerpModel
     factor: float
 
@@ -116,9 +135,9 @@ class VisjeSubview(arcade.Sprite):
         self.refresh()
 
     def refresh(self):
-        # f is 1 in rij 0 en wordt kleiner als het visje verder weg is.
-        f = 1 / (1 + 0.28 * self.model.rij)
-        self.factor = f
+        # f is groot vlakbij en wordt kleiner als het visje verder weg is.
+        self.factor = 1 / (1 + 0.28 * self.model.afstand)
+        f = self.factor * self.GROOTTE
 
         image = Image.new("RGBA", (int(100 * f), int(100 * f)), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
@@ -141,6 +160,8 @@ class VisjeSubview(arcade.Sprite):
 
 
 class IjsblokSubview(arcade.Sprite):
+    GROOTTE = 1.9
+
     model: VoorwerpModel
     factor: float
 
@@ -150,9 +171,9 @@ class IjsblokSubview(arcade.Sprite):
         self.refresh()
 
     def refresh(self):
-        # f is 1 in rij 0 en wordt kleiner als het ijsblok verder weg is.
-        f = 1 / (1 + 0.28 * self.model.rij)
-        self.factor = f
+        # f is groot vlakbij en wordt kleiner als het ijsblok verder weg is.
+        self.factor = 1 / (1 + 0.28 * self.model.afstand)
+        f = self.factor * self.GROOTTE
 
         image = Image.new("RGBA", (int(100 * f), int(100 * f)), (0, 0, 0, 0))
         draw = ImageDraw.Draw(image)
@@ -170,4 +191,38 @@ class IjsblokSubview(arcade.Sprite):
                       (48 * f, 38 * f), (40 * f, 48 * f), (35 * f, 40 * f)],
                      fill="white")
 
+        self.texture = arcade.Texture(image)
+
+
+class InfoSubview(arcade.Sprite):
+    model: SpelModel
+
+    def __init__(self, model: SpelModel):
+        super().__init__()
+        self.model = model
+        self.refresh()
+
+    def refresh(self):
+        image = Image.new("RGBA", (500, 40), (255, 255, 255, 0))
+        draw = ImageDraw.Draw(image)
+        draw.text((15, 8), f"Score: {self.model.score}", fill="midnightblue", font_size=22)
+        draw.text((385, 8), f"Levens: {self.model.levens}", fill="midnightblue", font_size=22)
+        self.texture = arcade.Texture(image)
+
+
+class EindeSubview(arcade.Sprite):
+    model: SpelModel
+
+    def __init__(self, model: SpelModel):
+        super().__init__()
+        self.model = model
+        self.refresh()
+
+    def refresh(self):
+        image = Image.new("RGBA", (360, 180), (255, 255, 255, 0))
+        draw = ImageDraw.Draw(image)
+        draw.rounded_rectangle((0, 0, 359, 179), 20, fill="midnightblue")
+        draw.text((180, 45), "Game over!", fill="white", font_size=36, anchor="mm")
+        draw.text((180, 95), f"Score: {self.model.score}", fill="orange", font_size=28, anchor="mm")
+        draw.text((180, 140), "Druk op R om opnieuw te spelen", fill="white", font_size=18, anchor="mm")
         self.texture = arcade.Texture(image)
