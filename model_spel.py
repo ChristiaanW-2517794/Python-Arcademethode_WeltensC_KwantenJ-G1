@@ -8,26 +8,39 @@ class Houding(Enum):
 
 
 class PinguinModel:
-    baan: int
+    RAND = 4
+    ZIJSNELHEID = 5
+    TRAAG = 8
+    SNEL = 16
+
+    x: float
+    richting: int
     houding: Houding
 
     def __init__(self):
-        self.baan = 2
+        self.x = 0
+        self.richting = 0
         self.houding = Houding.KONT
 
-    def ga_links(self):
-        if self.baan > 0:
-            self.baan -= 1
+    def stuur(self, richting: int):
+        self.richting = richting
 
-    def ga_rechts(self):
-        if self.baan < 4:
-            self.baan += 1
+    def beweeg(self, tijd: float):
+        nieuwe_x = self.x + self.richting * self.ZIJSNELHEID * tijd
+        if -self.RAND <= nieuwe_x <= self.RAND:
+            self.x = nieuwe_x
 
     def wissel_houding(self):
         if self.houding == Houding.KONT:
             self.houding = Houding.RUG
         else:
             self.houding = Houding.KONT
+
+    def geef_snelheid(self) -> int:
+        if self.houding == Houding.RUG:
+            return self.SNEL
+        else:
+            return self.TRAAG
 
 
 class Soort(Enum):
@@ -36,25 +49,34 @@ class Soort(Enum):
 
 
 class VoorwerpModel:
+    START = 30
+
     soort: Soort
-    baan: int
-    rij: int
+    x: float
+    afstand: float
 
-    def __init__(self, soort: Soort, baan: int):
+    def __init__(self, soort: Soort, x: float):
         self.soort = soort
-        self.baan = baan
-        self.rij = 9
+        self.x = x
+        self.afstand = self.START
 
-    def schuif_op(self):
-        self.rij -= 1
+    def schuif_op(self, stap: float):
+        self.afstand -= stap
+
+    def raakt(self, pinguin: PinguinModel) -> bool:
+        verschil = self.x - pinguin.x
+        return -0.5 < self.afstand < 0.5 and -0.9 < verschil < 0.9
 
 
 class SpelModel:
+    TUSSENRUIMTE = 3
+    VOORBIJ = -2.3
+
     pinguin: PinguinModel
     voorwerpen: list[VoorwerpModel]
     score: int
     levens: int
-    teller: int
+    tot_volgende: float
 
     def __init__(self):
         self.reset()
@@ -64,19 +86,35 @@ class SpelModel:
         self.voorwerpen = []
         self.score = 0
         self.levens = 3
-        self.teller = 0
+        self.tot_volgende = 0
 
-    def schuif_voorwerpen_op(self):
+    def volgende_stap(self, tijd: float):
+        if self.is_afgelopen():
+            return
+        stap = self.pinguin.geef_snelheid() * tijd
+        self.pinguin.beweeg(tijd)
+        self.schuif_voorwerpen_op(stap)
+        self.verwerk_botsingen()
+        self.vul_aan(stap)
+
+    def schuif_voorwerpen_op(self, stap: float):
         for voorwerp in self.voorwerpen:
-            voorwerp.schuif_op()
+            voorwerp.schuif_op(stap)
 
     def verwerk_botsingen(self):
+        over = []
         for voorwerp in self.voorwerpen:
-            if voorwerp.rij == 0 and voorwerp.baan == self.pinguin.baan:
-                if voorwerp.soort == Soort.VISJE:
-                    self.vang_visje()
-                else:
-                    self.levens -= 1
+            if voorwerp.raakt(self.pinguin):
+                self.verwerk_treffer(voorwerp)
+            elif voorwerp.afstand > self.VOORBIJ:
+                over.append(voorwerp)
+        self.voorwerpen = over
+
+    def verwerk_treffer(self, voorwerp: VoorwerpModel):
+        if voorwerp.soort == Soort.VISJE:
+            self.vang_visje()
+        else:
+            self.levens -= 1
 
     def vang_visje(self):
         if self.pinguin.houding == Houding.RUG:
@@ -84,33 +122,22 @@ class SpelModel:
         else:
             self.score += 1
 
-    def ruim_op(self):
-        over = []
-        for voorwerp in self.voorwerpen:
-            if voorwerp.rij > 0:
-                over.append(voorwerp)
-        self.voorwerpen = over
+    def vul_aan(self, stap: float):
+        self.tot_volgende -= stap
+        if self.tot_volgende <= 0:
+            self.maak_voorwerp()
+            self.tot_volgende = self.TUSSENRUIMTE
 
     def maak_voorwerp(self):
-        baan = random.randint(0, 4)
+        x = random.uniform(-PinguinModel.RAND, PinguinModel.RAND)
         if random.randint(1, 2) == 1:
             soort = Soort.VISJE
         else:
             soort = Soort.IJSBLOK
-        self.voorwerpen.append(VoorwerpModel(soort, baan))
-
-    def volgende_stap(self):
-        if self.is_afgelopen():
-            return
-        self.teller += 1
-        if self.pinguin.houding == Houding.RUG or self.teller % 2 == 0:
-            self.glijd_verder()
-
-    def glijd_verder(self):
-        self.schuif_voorwerpen_op()
-        self.verwerk_botsingen()
-        self.ruim_op()
-        self.maak_voorwerp()
+        # Het nieuwe voorwerp ligt het verst weg en komt vooraan in de lijst.
+        nieuwe_lijst = [VoorwerpModel(soort, x)]
+        nieuwe_lijst.extend(self.voorwerpen)
+        self.voorwerpen = nieuwe_lijst
 
     def is_afgelopen(self) -> bool:
         return self.levens == 0
