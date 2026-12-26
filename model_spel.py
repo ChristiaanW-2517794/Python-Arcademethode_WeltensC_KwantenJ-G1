@@ -12,15 +12,19 @@ class PinguinModel:
     ZIJSNELHEID = 5
     TRAAG = 8
     SNEL = 16
+    MAX_ENERGIE = 100
+    MIN_ENERGIE = 20
 
     x: float
     richting: int
     houding: Houding
+    energie: float
 
     def __init__(self):
         self.x = 0
         self.richting = 0
         self.houding = Houding.KONT
+        self.energie = self.MAX_ENERGIE
 
     def stuur(self, richting: int):
         self.richting = richting
@@ -31,10 +35,21 @@ class PinguinModel:
             self.x = nieuwe_x
 
     def wissel_houding(self):
-        if self.houding == Houding.KONT:
+        if self.houding == Houding.KONT and self.energie > self.MIN_ENERGIE:
             self.houding = Houding.RUG
         else:
             self.houding = Houding.KONT
+
+    def werk_energie_bij(self, tijd: float):
+        if self.houding == Houding.RUG:
+            self.energie -= 25 * tijd
+            if self.energie <= 0:
+                self.energie = 0
+                self.houding = Houding.KONT
+        else:
+            self.energie += 15 * tijd
+            if self.energie > self.MAX_ENERGIE:
+                self.energie = self.MAX_ENERGIE
 
     def geef_snelheid(self) -> int:
         if self.houding == Houding.RUG:
@@ -71,6 +86,7 @@ class VoorwerpModel:
 class SpelModel:
     TUSSENRUIMTE = 3
     VOORBIJ = -2.3
+    MAX_LEVEL = 6
 
     pinguin: PinguinModel
     voorwerpen: list[VoorwerpModel]
@@ -91,8 +107,9 @@ class SpelModel:
     def volgende_stap(self, tijd: float):
         if self.is_afgelopen():
             return
-        stap = self.pinguin.geef_snelheid() * tijd
+        stap = self.pinguin.geef_snelheid() * self.geef_versnelling() * tijd
         self.pinguin.beweeg(tijd)
+        self.pinguin.werk_energie_bij(tijd)
         self.schuif_voorwerpen_op(stap)
         self.verwerk_botsingen()
         self.vul_aan(stap)
@@ -138,6 +155,16 @@ class SpelModel:
         nieuwe_lijst = [VoorwerpModel(soort, x)]
         nieuwe_lijst.extend(self.voorwerpen)
         self.voorwerpen = nieuwe_lijst
+
+    def geef_level(self) -> int:
+        level = self.score // 25 + 1
+        if level > self.MAX_LEVEL:
+            return self.MAX_LEVEL
+        else:
+            return level
+
+    def geef_versnelling(self) -> float:
+        return 1 + 0.1 * (self.geef_level() - 1)
 
     def is_afgelopen(self) -> bool:
         return self.levens == 0
