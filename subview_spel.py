@@ -19,6 +19,12 @@ class AchtergrondSubview(arcade.Sprite):
         image = Image.new("RGBA", (500, 700), "lightskyblue")
         draw = ImageDraw.Draw(image)
 
+        # Wolkjes: elk wolkje is 3 witte ellipsen die overlappen
+        for x, y in [(40, 60), (210, 30), (370, 80)]:
+            draw.ellipse((x, y + 15, x + 50, y + 45), fill="white")
+            draw.ellipse((x + 20, y, x + 70, y + 45), fill="white")
+            draw.ellipse((x + 45, y + 15, x + 95, y + 45), fill="white")
+
         # Bergen met sneeuw op de top
         draw.polygon([(-25, 232), (60, 152), (145, 232)], fill="lightsteelblue")
         draw.polygon([(40, 171), (60, 152), (80, 171)], fill="white")
