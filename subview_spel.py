@@ -206,8 +206,18 @@ class InfoSubview(arcade.Sprite):
         image = Image.new("RGBA", (500, 40), (255, 255, 255, 0))
         draw = ImageDraw.Draw(image)
         draw.text((15, 8), f"Score: {self.model.score}", fill="midnightblue", font_size=22)
-        draw.text((385, 8), f"Levens: {self.model.levens}", fill="midnightblue", font_size=22)
+        for i in range(3):
+            if i < self.model.levens:
+                kleur = "crimson"
+            else:
+                kleur = "lightsteelblue"
+            self.teken_hart(draw, 390 + i * 34, kleur)
         self.texture = arcade.Texture(image)
+
+    def teken_hart(self, draw: ImageDraw.ImageDraw, x: int, kleur: str):
+        draw.circle((x + 7, 13), 7, fill=kleur)
+        draw.circle((x + 19, 13), 7, fill=kleur)
+        draw.polygon([(x + 1, 17), (x + 25, 17), (x + 13, 32)], fill=kleur)
 
 
 class EindeSubview(arcade.Sprite):
