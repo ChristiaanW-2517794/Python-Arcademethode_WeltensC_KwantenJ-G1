@@ -37,3 +37,5 @@ class TestSpel(arcade.Window):
 if __name__ == "__main__":
     TestSpel()
     arcade.run()
+
+    #Testprogramma
