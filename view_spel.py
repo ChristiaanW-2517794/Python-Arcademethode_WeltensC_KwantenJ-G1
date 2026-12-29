@@ -4,7 +4,7 @@ import arcade
 
 from model_spel import SpelModel, Soort, VoorwerpModel
 from subview_spel import (AchtergrondSubview, HellingSubview, PinguinSubview, VisjeSubview,
-                          IjsblokSubview, InfoSubview, EindeSubview, VlokSubview)
+                          IjsblokSubview, HartjeSubview, InfoSubview, EindeSubview, VlokSubview)  # HARTJE
 
 
 class PinguinView:
@@ -58,6 +58,8 @@ class PinguinView:
     def plaats_voorwerp(self, voorwerp: VoorwerpModel):
         if voorwerp.soort == Soort.VISJE:
             subview = VisjeSubview(voorwerp)
+        elif voorwerp.soort == Soort.HARTJE:  # HARTJE
+            subview = HartjeSubview(voorwerp)  # HARTJE
         else:
             subview = IjsblokSubview(voorwerp)
         opzij = voorwerp.x - self.model.pinguin.x

@@ -1,3 +1,6 @@
+Subview
+spel
+· PY
 import arcade
 from PIL import Image, ImageDraw
 
@@ -194,6 +197,37 @@ class IjsblokSubview(arcade.Sprite):
         self.texture = arcade.Texture(image)
 
 
+class HartjeSubview(arcade.Sprite):  # HARTJE
+    GROOTTE = 0.9  # HARTJE
+
+    model: VoorwerpModel  # HARTJE
+    factor: float  # HARTJE
+
+    def __init__(self, model: VoorwerpModel):  # HARTJE
+        super().__init__()  # HARTJE
+        self.model = model  # HARTJE
+        self.refresh()  # HARTJE
+
+    def refresh(self):  # HARTJE
+        # f is groot vlakbij en wordt kleiner als het hartje verder weg is.
+        self.factor = 1 / (1 + 0.28 * self.model.afstand)  # HARTJE
+        f = self.factor * self.GROOTTE  # HARTJE
+
+        image = Image.new("RGBA", (int(100 * f), int(100 * f)), (0, 0, 0, 0))  # HARTJE
+        draw = ImageDraw.Draw(image)  # HARTJE
+
+        # Twee cirkels en een driehoek vormen samen een hart
+        draw.circle((33 * f, 42 * f), 19 * f, fill="crimson")  # HARTJE
+        draw.circle((67 * f, 42 * f), 19 * f, fill="crimson")  # HARTJE
+        draw.polygon([(17 * f, 52 * f), (83 * f, 52 * f), (50 * f, 94 * f)],  # HARTJE
+                     fill="crimson")  # HARTJE
+        draw.rectangle((36 * f, 38 * f, 64 * f, 54 * f), fill="crimson")  # HARTJE
+        # Glans
+        draw.circle((28 * f, 36 * f), 6 * f, fill="white")  # HARTJE
+
+        self.texture = arcade.Texture(image)  # HARTJE
+
+
 class VlokSubview(arcade.Sprite):
     model: VlokModel
 
@@ -221,7 +255,7 @@ class InfoSubview(arcade.Sprite):
         image = Image.new("RGBA", (500, 40), (255, 255, 255, 0))
         draw = ImageDraw.Draw(image)
         draw.text((15, 8), f"Score: {self.model.score}", fill="midnightblue", font_size=22)
-        for i in range(3):
+        for i in range(self.model.MAX_LEVENS):  # HARTJE
             if i < self.model.levens:
                 kleur = "crimson"
             else:
