@@ -1,6 +1,4 @@
-Subview
-spel
-· PY
+
 import arcade
 from PIL import Image, ImageDraw
 
