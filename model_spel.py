@@ -83,18 +83,38 @@ class VoorwerpModel:
         return -0.5 < self.afstand < 0.5 and -0.9 < verschil < 0.9
 
 
+class VlokModel:
+    # x en y gaan van 0 tot 100: (0, 0) is linksonder, (100, 100) rechtsboven.
+    x: float
+    y: float
+    grootte: int
+
+    def __init__(self):
+        self.x = random.uniform(0, 100)
+        self.y = random.uniform(0, 100)
+        self.grootte = random.randint(2, 5)
+
+    def val(self, stap: float):
+        self.y -= stap * self.grootte * 0.5
+        if self.y < 0:
+            self.y = 100
+            self.x = random.uniform(0, 100)
+
+
 class SpelModel:
     TUSSENRUIMTE = 3
     VOORBIJ = -2.3
     MAX_LEVEL = 6
-    SCHUDDUUR = 0.5  # NIEUW
+    SCHUDDUUR = 0.5
+    AANTAL_VLOKKEN = 40
 
     pinguin: PinguinModel
     voorwerpen: list[VoorwerpModel]
     score: int
     levens: int
     tot_volgende: float
-    schudtijd: float  # NIEUW
+    schudtijd: float
+    vlokken: list[VlokModel]
 
     def __init__(self):
         self.reset()
@@ -105,19 +125,24 @@ class SpelModel:
         self.score = 0
         self.levens = 3
         self.tot_volgende = 0
-        self.schudtijd = 0  # NIEUW
+        self.schudtijd = 0
+        self.vlokken = []
+        for i in range(self.AANTAL_VLOKKEN):
+            self.vlokken.append(VlokModel())
 
     def volgende_stap(self, tijd: float):
         if self.is_afgelopen():
             return
-        if self.schudtijd > 0:  # NIEUW
-            self.schudtijd -= tijd  # NIEUW
+        if self.schudtijd > 0:
+            self.schudtijd -= tijd
         stap = self.pinguin.geef_snelheid() * self.geef_versnelling() * tijd
         self.pinguin.beweeg(tijd)
         self.pinguin.werk_energie_bij(tijd)
         self.schuif_voorwerpen_op(stap)
         self.verwerk_botsingen()
         self.vul_aan(stap)
+        for vlok in self.vlokken:
+            vlok.val(stap)
 
     def schuif_voorwerpen_op(self, stap: float):
         for voorwerp in self.voorwerpen:
@@ -137,7 +162,7 @@ class SpelModel:
             self.vang_visje()
         else:
             self.levens -= 1
-            self.schudtijd = self.SCHUDDUUR  # NIEUW
+            self.schudtijd = self.SCHUDDUUR
 
     def vang_visje(self):
         if self.pinguin.houding == Houding.RUG:
@@ -172,8 +197,8 @@ class SpelModel:
     def geef_versnelling(self) -> float:
         return 1 + 0.2 * (self.geef_level() - 1)
 
-    def moet_schudden(self) -> bool:  # NIEUW
-        return self.schudtijd > 0 and not self.is_afgelopen()  # NIEUW
+    def moet_schudden(self) -> bool:
+        return self.schudtijd > 0 and not self.is_afgelopen()
 
     def is_afgelopen(self) -> bool:
         return self.levens == 0

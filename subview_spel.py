@@ -1,7 +1,7 @@
 import arcade
 from PIL import Image, ImageDraw
 
-from model_spel import Houding, PinguinModel, SpelModel, VoorwerpModel
+from model_spel import Houding, PinguinModel, SpelModel, VlokModel, VoorwerpModel
 
 
 # We kijken van achter de pinguïn de helling af.
@@ -194,6 +194,21 @@ class IjsblokSubview(arcade.Sprite):
         self.texture = arcade.Texture(image)
 
 
+class VlokSubview(arcade.Sprite):
+    model: VlokModel
+
+    def __init__(self, model: VlokModel):
+        super().__init__()
+        self.model = model
+        self.refresh()
+
+    def refresh(self):
+        image = Image.new("RGBA", (14, 14), (255, 255, 255, 0))
+        draw = ImageDraw.Draw(image)
+        draw.circle((7, 7), self.model.grootte, fill="white", outline="lightsteelblue")
+        self.texture = arcade.Texture(image)
+
+
 class InfoSubview(arcade.Sprite):
     model: SpelModel
 
@@ -221,7 +236,6 @@ class InfoSubview(arcade.Sprite):
         draw.polygon([(x + 1, 17), (x + 25, 17), (x + 13, 32)], fill=kleur)
 
     def teken_energie(self, draw: ImageDraw.ImageDraw):
-
         energie = self.model.pinguin.energie
         if energie > self.model.pinguin.MIN_ENERGIE:
             kleur = "orange"

@@ -4,7 +4,7 @@ import arcade
 
 from model_spel import SpelModel, Soort, VoorwerpModel
 from subview_spel import (AchtergrondSubview, HellingSubview, PinguinSubview, VisjeSubview,
-                          IjsblokSubview, InfoSubview, EindeSubview)
+                          IjsblokSubview, InfoSubview, EindeSubview, VlokSubview)
 
 
 class PinguinView:
@@ -36,6 +36,7 @@ class PinguinView:
                 self.plaats_voorwerp(voorwerp)
         if self.model.moet_schudden():
             self.schud()
+        self.plaats_vlokken()
         self.plaats_info()
         if self.model.is_afgelopen():
             self.plaats_einde()
@@ -70,6 +71,13 @@ class PinguinView:
         subview.center_x = self.MIDDEN
         subview.center_y = 70
         self.sprites.append(subview)
+
+    def plaats_vlokken(self):
+        for vlok in self.model.vlokken:
+            subview = VlokSubview(vlok)
+            subview.center_x = vlok.x * 5
+            subview.center_y = vlok.y * 7
+            self.sprites.append(subview)
 
     def plaats_info(self):
         subview = InfoSubview(self.model)
