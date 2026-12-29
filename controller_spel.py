@@ -35,4 +35,4 @@ class GameController(arcade.Window):
         if symbol == arcade.key.LEFT and self.my_model.pinguin.richting == -1:
             self.my_model.pinguin.stuur(0)
         elif symbol == arcade.key.RIGHT and self.my_model.pinguin.richting == 1:
-            self.my_Kmodel.pinguin.stuur(0)
+            self.my_model.pinguin.stuur(0)
