@@ -61,7 +61,7 @@ class PinguinModel:
 class Soort(Enum):
     VISJE = 1
     IJSBLOK = 2
-    HARTJE = 3  # HARTJE
+    HARTJE = 3
 
 
 class VoorwerpModel:
@@ -108,9 +108,9 @@ class SpelModel:
     MAX_LEVEL = 6
     SCHUDDUUR = 0.5
     AANTAL_VLOKKEN = 40
-    MAX_LEVENS = 3  # HARTJE
-    HART_SCORE = 120  # HARTJE
-    HART_KANS = 300  # HARTJE
+    MAX_LEVENS = 3
+    HART_SCORE = 120
+    HART_KANS = 300
 
     pinguin: PinguinModel
     voorwerpen: list[VoorwerpModel]
@@ -119,15 +119,22 @@ class SpelModel:
     tot_volgende: float
     schudtijd: float
     vlokken: list[VlokModel]
+    gestart: bool
 
     def __init__(self):
+        self.gestart = False
         self.reset()
+
+    def start(self):
+        if not self.gestart:
+            self.reset()
+            self.gestart = True
 
     def reset(self):
         self.pinguin = PinguinModel()
         self.voorwerpen = []
         self.score = 0
-        self.levens = self.MAX_LEVENS  # HARTJE
+        self.levens = self.MAX_LEVENS
         self.tot_volgende = 0
         self.schudtijd = 0
         self.vlokken = []
@@ -135,7 +142,7 @@ class SpelModel:
             self.vlokken.append(VlokModel())
 
     def volgende_stap(self, tijd: float):
-        if self.is_afgelopen():
+        if not self.gestart or self.is_afgelopen():
             return
         if self.schudtijd > 0:
             self.schudtijd -= tijd
@@ -164,8 +171,8 @@ class SpelModel:
     def verwerk_treffer(self, voorwerp: VoorwerpModel):
         if voorwerp.soort == Soort.VISJE:
             self.vang_visje()
-        elif voorwerp.soort == Soort.HARTJE:  # HARTJE
-            self.pak_hartje()  # HARTJE
+        elif voorwerp.soort == Soort.HARTJE:
+            self.pak_hartje()
         else:
             self.levens -= 1
             self.schudtijd = self.SCHUDDUUR
@@ -176,9 +183,9 @@ class SpelModel:
         else:
             self.score += 1
 
-    def pak_hartje(self):  # HARTJE
-        if self.levens < self.MAX_LEVENS:  # HARTJE
-            self.levens += 1  # HARTJE
+    def pak_hartje(self):
+        if self.levens < self.MAX_LEVENS:
+            self.levens += 1
 
     def vul_aan(self, stap: float):
         self.tot_volgende -= stap
@@ -188,19 +195,19 @@ class SpelModel:
 
     def maak_voorwerp(self):
         x = random.uniform(-PinguinModel.RAND, PinguinModel.RAND)
-        soort = self.kies_soort()  # HARTJE
+        soort = self.kies_soort()
         # Het nieuwe voorwerp ligt het verst weg en komt vooraan in de lijst.
         nieuwe_lijst = [VoorwerpModel(soort, x)]
         nieuwe_lijst.extend(self.voorwerpen)
         self.voorwerpen = nieuwe_lijst
 
-    def kies_soort(self) -> Soort:  # HARTJE
-        if self.score >= self.HART_SCORE and random.randint(1, self.HART_KANS) == 1:  # HARTJE
-            return Soort.HARTJE  # HARTJE
-        elif random.randint(1, 2) == 1:  # HARTJE
-            return Soort.VISJE  # HARTJE
-        else:  # HARTJE
-            return Soort.IJSBLOK  # HARTJE
+    def kies_soort(self) -> Soort:
+        if self.score >= self.HART_SCORE and random.randint(1, self.HART_KANS) == 1:
+            return Soort.HARTJE
+        elif random.randint(1, 2) == 1:
+            return Soort.VISJE
+        else:
+            return Soort.IJSBLOK
 
     def geef_level(self) -> int:
         level = self.score // 25 + 1

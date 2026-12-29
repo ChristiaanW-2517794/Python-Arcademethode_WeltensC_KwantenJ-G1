@@ -1,4 +1,3 @@
-
 import arcade
 from PIL import Image, ImageDraw
 
@@ -195,35 +194,35 @@ class IjsblokSubview(arcade.Sprite):
         self.texture = arcade.Texture(image)
 
 
-class HartjeSubview(arcade.Sprite):  # HARTJE
-    GROOTTE = 0.9  # HARTJE
+class HartjeSubview(arcade.Sprite):
+    GROOTTE = 0.9
 
-    model: VoorwerpModel  # HARTJE
-    factor: float  # HARTJE
+    model: VoorwerpModel
+    factor: float
 
-    def __init__(self, model: VoorwerpModel):  # HARTJE
-        super().__init__()  # HARTJE
-        self.model = model  # HARTJE
-        self.refresh()  # HARTJE
+    def __init__(self, model: VoorwerpModel):
+        super().__init__()
+        self.model = model
+        self.refresh()
 
-    def refresh(self):  # HARTJE
+    def refresh(self):
         # f is groot vlakbij en wordt kleiner als het hartje verder weg is.
-        self.factor = 1 / (1 + 0.28 * self.model.afstand)  # HARTJE
-        f = self.factor * self.GROOTTE  # HARTJE
+        self.factor = 1 / (1 + 0.28 * self.model.afstand)
+        f = self.factor * self.GROOTTE
 
-        image = Image.new("RGBA", (int(100 * f), int(100 * f)), (0, 0, 0, 0))  # HARTJE
-        draw = ImageDraw.Draw(image)  # HARTJE
+        image = Image.new("RGBA", (int(100 * f), int(100 * f)), (0, 0, 0, 0))
+        draw = ImageDraw.Draw(image)
 
         # Twee cirkels en een driehoek vormen samen een hart
-        draw.circle((33 * f, 42 * f), 19 * f, fill="crimson")  # HARTJE
-        draw.circle((67 * f, 42 * f), 19 * f, fill="crimson")  # HARTJE
-        draw.polygon([(17 * f, 52 * f), (83 * f, 52 * f), (50 * f, 94 * f)],  # HARTJE
-                     fill="crimson")  # HARTJE
-        draw.rectangle((36 * f, 38 * f, 64 * f, 54 * f), fill="crimson")  # HARTJE
+        draw.circle((33 * f, 42 * f), 19 * f, fill="crimson")
+        draw.circle((67 * f, 42 * f), 19 * f, fill="crimson")
+        draw.polygon([(17 * f, 52 * f), (83 * f, 52 * f), (50 * f, 94 * f)],
+                     fill="crimson")
+        draw.rectangle((36 * f, 38 * f, 64 * f, 54 * f), fill="crimson")
         # Glans
-        draw.circle((28 * f, 36 * f), 6 * f, fill="white")  # HARTJE
+        draw.circle((28 * f, 36 * f), 6 * f, fill="white")
 
-        self.texture = arcade.Texture(image)  # HARTJE
+        self.texture = arcade.Texture(image)
 
 
 class VlokSubview(arcade.Sprite):
@@ -253,7 +252,7 @@ class InfoSubview(arcade.Sprite):
         image = Image.new("RGBA", (500, 40), (255, 255, 255, 0))
         draw = ImageDraw.Draw(image)
         draw.text((15, 8), f"Score: {self.model.score}", fill="midnightblue", font_size=22)
-        for i in range(self.model.MAX_LEVENS):  # HARTJE
+        for i in range(self.model.MAX_LEVENS):
             if i < self.model.levens:
                 kleur = "crimson"
             else:
@@ -277,6 +276,31 @@ class InfoSubview(arcade.Sprite):
         draw.rectangle((200, 10, 200 + energie, 30), fill=kleur)
         draw.rectangle((200, 10, 300, 30), outline="midnightblue", width=2)
         draw.text((250, 20), "Energie", fill="midnightblue", font_size=14, anchor="mm")
+
+
+class StartSubview(arcade.Sprite):
+    def __init__(self):
+        super().__init__()
+        self.refresh()
+
+    def refresh(self):
+        image = Image.new("RGBA", (400, 330), (255, 255, 255, 0))
+        draw = ImageDraw.Draw(image)
+        draw.rounded_rectangle((0, 0, 399, 329), 20, fill="midnightblue")
+        draw.text((200, 45), "IJspret", fill="white", font_size=40, anchor="mm")
+        draw.text((200, 90), "Vang de visjes, ontwijk de ijsbergen!", fill="orange", font_size=18, anchor="mm")
+
+        draw.text((40, 125), "Links / rechts", fill="white", font_size=18)
+        draw.text((190, 125), "sturen", fill="lightskyblue", font_size=18)
+        draw.text((40, 160), "Omlaag", fill="white", font_size=18)
+        draw.text((190, 160), "op je rug of je kont", fill="lightskyblue", font_size=18)
+        draw.text((40, 195), "R", fill="white", font_size=18)
+        draw.text((190, 195), "opnieuw", fill="lightskyblue", font_size=18)
+
+        draw.text((200, 245), "Op je rug: sneller en dubbele punten,", fill="white", font_size=16, anchor="mm")
+        draw.text((200, 265), "maar het kost energie.", fill="white", font_size=16, anchor="mm")
+        draw.text((200, 300), "Druk op ENTER om te starten", fill="orange", font_size=20, anchor="mm")
+        self.texture = arcade.Texture(image)
 
 
 class EindeSubview(arcade.Sprite):

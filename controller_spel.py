@@ -28,6 +28,8 @@ class GameController(arcade.Window):
             self.my_model.pinguin.stuur(1)
         elif symbol == arcade.key.DOWN:
             self.my_model.pinguin.wissel_houding()
+        elif symbol == arcade.key.ENTER:
+            self.my_model.start()
         elif symbol == arcade.key.R:
             self.my_model.reset()
 
